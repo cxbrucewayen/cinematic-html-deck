@@ -1,0 +1,16 @@
+{
+  "title": "Looking Back",
+  "lang": "en",
+  "theme": {
+    "bg": "#05070d",
+    "ink": "#eef1f7",
+    "muted": "#8a90a0",
+    "accent": "#ffc46b",
+    "accent2": "#6fa8ff",
+    "display": "serif",
+    "body": "sans",
+    "key": "E3",
+    "mood": "dream"
+  },
+  "scenes": ["title", "light-speed", "time-ruler", "andromeda", "look-up"]
+}
