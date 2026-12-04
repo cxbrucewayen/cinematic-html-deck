@@ -691,7 +691,7 @@ export async function startDeck({ meta = {}, scenes: defs = [], assets = {} }) {
     meta,
     theme,
     errors,
-    scenes: runtimes.map((r) => ({ id: r.id, title: r.title, beats: r.beats.length, notes: r.beats.map((b) => b.notes), transition: r.def.transition ?? 'fade' })),
+    scenes: runtimes.map((r) => ({ id: r.id, title: r.title, beats: r.beats.length, notes: r.beats.map((b) => b.notes), transition: r.def.transition ?? 'fade', get durs() { return r.beats.map((_, i) => effDur(r, i)); } })),
     state: () => ({ ...info(), transition: tr ? { p: tr.p, back: tr.back } : null, quality: QUALITY[qLevel], fps: Math.round(1000 / ema) }),
     next, prev, go,
     audio,

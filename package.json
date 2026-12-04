@@ -11,7 +11,8 @@
     "check": "node tools/check.mjs",
     "new": "node tools/new-deck.mjs",
     "sounds": "node tools/sounds.mjs",
-    "gallery": "node tools/gallery.mjs"
+    "gallery": "node tools/gallery.mjs",
+    "record": "node tools/record.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

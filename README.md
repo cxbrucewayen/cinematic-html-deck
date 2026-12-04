@@ -1,56 +1,127 @@
+<div align="center">
+
+**English** · [简体中文](README.zh-CN.md)
+
 # cinematic-html-deck
 
-Presentations where every slide is a small film. Each scene is a real-time
-WebGL picture (3-D, particles, shaders, light that blooms), its words animate
-letter by letter, the camera moves with your clicks, and the sound is
-synthesized live. The finished deck is **one HTML file**: open it in a browser
-and present. No PowerPoint, no server, works offline.
+### Slides that play like film. Written by Claude Code. Shipped as one HTML file.
 
-Claude Code makes the decks: type `/deck <topic>` and a team of sub-agents
-writes a storyboard, builds a custom scene for every slide, checks every frame
-in a headless browser, fixes what's wrong, and hands you the file.
+Type `/deck <your topic>`. A small team of AI agents writes the storyboard,<br>
+builds a custom real-time WebGL scene for every slide, composes the sound,<br>
+checks every frame in a headless browser, and fixes what's wrong.
 
-![The example deck, every beat](docs/example-sheet.jpg)
+[![MIT](https://img.shields.io/badge/license-MIT-f5c26b?style=flat-square)](LICENSE)
+[![three.js](https://img.shields.io/badge/three.js-r187-white?style=flat-square&logo=threedotjs&logoColor=black)](https://threejs.org)
+[![one file](https://img.shields.io/badge/output-one%20.html%20file-6fa8ff?style=flat-square)](#what-you-get)
+[![Claude Code](https://img.shields.io/badge/made%20with-Claude%20Code-d97757?style=flat-square)](https://claude.com/claude-code)
+[![no PowerPoint](https://img.shields.io/badge/PowerPoint-not%20needed-333?style=flat-square)](#faq)
 
-**Watch the examples in your browser:**
-https://cxbrucewayen.github.io/cinematic-html-deck/
+<a href="https://cxbrucewayen.github.io/cinematic-html-deck/"><img src="docs/media/hero.webp" alt="Two decks made with cinematic-html-deck, playing" width="760"></a>
 
-- [One Percent](https://cxbrucewayen.github.io/cinematic-html-deck/decks/example.html):
-  the reference deck (`decks/example/`), written by hand.
-- [Looking Back](https://cxbrucewayen.github.io/cinematic-html-deck/decks/light-years.html):
-  made end to end by `/deck` and its sub-agents (`decks/light-years/`, with
-  the storyboard they wrote).
+**[▶ Watch the live decks](https://cxbrucewayen.github.io/cinematic-html-deck/)** — they run in your browser, sound included (click to start)
 
-## Make a deck
+</div>
 
-In Claude Code, in this repository:
+---
+
+## Why
+
+A slide deck is a sequence of frames shown to a room. Most tools give you
+boxes of text on a white rectangle. This one gives every slide its own
+**camera, light, particles, shaders and score**, and still opens with a
+double-click:
+
+- 🎬 **Every slide is a scene.** Real-time 3-D and shader work at 60 fps, not
+  video: it reacts to your clicks, rewinds when you go back, and fills any
+  screen shape without letterboxing.
+- ✍️ **Every letter moves.** Text is drawn glyph by glyph on the GPU: rise,
+  blur, focus, spiral, scatter, type, flip, or any motion you write.
+- 🎧 **Every sound is synthesized.** About twenty effects, ambience and music
+  beds in just intonation, generated live in the browser. No audio files.
+- 📦 **Everything is one file.** Engine, scenes, fonts, sound: about 1.3 MB of
+  HTML. Email it, put it on a USB stick, present offline.
+- 🤖 **Claude Code does the work.** You describe the talk; the agents plan,
+  write, test and polish it. You can still edit any scene by hand.
+
+## The examples
+
+<table>
+<tr>
+<td width="50%"><a href="https://cxbrucewayen.github.io/cinematic-html-deck/decks/light-years.html"><img src="docs/media/light-years.jpg" alt="Looking Back"></a></td>
+<td width="50%"><a href="https://cxbrucewayen.github.io/cinematic-html-deck/decks/example.html"><img src="docs/media/example.jpg" alt="One Percent"></a></td>
+</tr>
+<tr>
+<td><b><a href="https://cxbrucewayen.github.io/cinematic-html-deck/decks/light-years.html">Looking Back</a></b><br>
+Five scenes about light and time: a flight at light speed, a ruler where
+farther means older, the Andromeda galaxy. Made <b>end to end by <code>/deck</code></b> from a short
+prompt; the storyboard the director wrote is in
+<a href="decks/light-years/STORYBOARD.md"><code>decks/light-years/</code></a>.</td>
+<td><b><a href="https://cxbrucewayen.github.io/cinematic-html-deck/decks/example.html">One Percent</a></b><br>
+Four scenes about compounding: why 1% better a day is 37× better in a year. The reference
+deck (<a href="decks/example/"><code>decks/example/</code></a>) that shows the
+scene API.</td>
+</tr>
+</table>
+
+## How it works
+
+```
+ /deck "A 10-minute talk on how the internet routes a packet"
+   │
+   ├─ 🎬 director ........ deck.json + STORYBOARD.md
+   │                        palette, fonts, key and mood, every word on screen,
+   │                        the beats, speaker notes, one visual idea per scene
+   │
+   ├─ ✍️ scene writers ... one per scene, all in parallel
+   │   ├─ scenes/01-title.js      write → screenshot every beat → look → fix
+   │   ├─ scenes/02-packets.js    write → screenshot every beat → look → fix
+   │   └─ ...
+   │
+   ├─ 🔍 reviewer ........ every frame and transition of the whole deck:
+   │                        text, contrast, pacing, consistency, sound → fixes
+   │
+   └─ 📦 build ........... decks/<slug>/dist/<slug>.html
+```
+
+The agents are plain Markdown files in [`.claude/agents/`](.claude/agents/)
+and the command is [`.claude/skills/deck/`](.claude/skills/deck/SKILL.md):
+read them, change them, make them yours.
+
+Mistakes along the way are expected. The writers and the reviewer **see their
+own output** (`npm run check` photographs every beat, mid-animation and
+settled, plus every transition) and fix it until it looks right.
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 18+ and
+[Claude Code](https://claude.com/claude-code).
+
+```bash
+git clone https://github.com/cxbrucewayen/cinematic-html-deck
+```
+
+```bash
+cd cinematic-html-deck && npm install
+```
+
+```bash
+npm i -D playwright && npx playwright install chromium
+```
+
+Then start Claude Code in the folder and ask for a deck:
 
 ```
 /deck A 10-minute talk for new engineers on how the internet routes a packet
 ```
 
-Say who the audience is, how long, which language, and give any notes or data
-files to use. What happens:
+Say who the audience is, how long it runs, which language (Chinese, Japanese
+and other scripts work), and point it at any notes or data to use. A few
+minutes later you have `decks/<slug>/dist/<slug>.html`.
 
-1. **Director** (`.claude/agents/deck-director.md`) writes
-   `decks/<slug>/deck.json` (palette, fonts, music key and mood, scene order)
-   and `STORYBOARD.md`: for each scene the exact words on screen, the beats and
-   speaker notes, and a concrete visual idea.
-2. **Scene writers** (`scene-writer.md`), one per scene, all at once. Each
-   writes `scenes/<id>.js`, then runs `npm run check -- <slug> --only <id>`,
-   looks at the screenshots of every beat and fixes its scene until it's right.
-3. **Reviewer** (`deck-reviewer.md`) checks the whole deck: every frame, every
-   transition, text, contrast, consistency, sound. It fixes the scene files
-   and re-checks.
-4. `npm run build -- <slug>` produces `decks/<slug>/dist/<slug>.html`.
+## What you get
 
-Mistakes along the way are expected: the check-and-fix loops are there to
-catch them.
-
-## Present
-
-Open the `.html` file (Chrome, Edge, Safari, Firefox; a laptop GPU is enough).
-Click or press a key to start: the sound starts then.
+Open the `.html` file in Chrome, Edge, Safari or Firefox (a laptop GPU is
+enough). Click or press a key to start; the sound starts then.
 
 | Key | |
 |---|---|
@@ -65,24 +136,17 @@ Click or press a key to start: the sound starts then.
 | ? | help |
 
 Links like `deck.html#3.2` open scene 3 at beat 2. On a slow machine the deck
-lowers its resolution by itself to keep the motion smooth.
+lowers its own resolution to keep the motion smooth.
 
-## Write or change scenes yourself
-
-```bash
-npm install
-```
+Want a video for social media or a conference that wants an MP4?
 
 ```bash
-npm run new -- my-talk "My Talk"
+npm run record -- my-talk --fps 30 --size 1920x1080
 ```
 
-```bash
-npm run dev -- my-talk
-```
+## Write scenes yourself
 
-Edit `decks/my-talk/scenes/*.js`; the preview at http://localhost:5173 reloads
-on save. A scene looks like this:
+Every scene is a plain ES module. This is a whole slide:
 
 ```js
 export default {
@@ -103,41 +167,87 @@ export default {
 };
 ```
 
-Everything a scene can use is in [docs/SCENE_API.md](docs/SCENE_API.md); how
-the engine works is in [docs/ENGINE.md](docs/ENGINE.md). `decks/example/` is a
-complete four-scene deck with its storyboard.
+```bash
+npm run new -- my-talk "My Talk"
+```
+
+```bash
+npm run dev -- my-talk
+```
+
+Edit `decks/my-talk/scenes/*.js`; the preview at http://localhost:5173 reloads
+on save. Everything a scene can use is in
+[docs/SCENE_API.md](docs/SCENE_API.md); how the engine works is in
+[docs/ENGINE.md](docs/ENGINE.md).
 
 | Command | |
 |---|---|
 | `npm run build -- <deck>` | one self-contained HTML file in `decks/<deck>/dist/` |
-| `npm run check -- <deck>` | headless screenshots of every beat and transition, contact sheet, error report (needs Playwright: `npm i -D playwright && npx playwright install chromium`) |
-| `npm run dev -- <deck>` | live preview |
+| `npm run dev -- <deck>` | live preview with reload |
+| `npm run check -- <deck>` | headless screenshots of every beat and transition, contact sheet, error report |
+| `npm run record -- <deck>` | render the deck to MP4 (needs ffmpeg) |
 | `npm run sounds` | every synthesized sound as a WAV file |
 | `npm run gallery -- <deck> ...` | publish decks to `docs/` (GitHub Pages) with a gallery page |
 
-## What the engine does
+## Under the hood
 
-- **Design space** of 1920 × 1080 that never letterboxes: other screen shapes
-  show more of the scene.
-- **Beats** with their own clocks: going back rewinds animations; jumping
-  lands on a settled frame; durations stretch to what a scene animates.
-- **Text** drawn per glyph on the GPU: rise, blur, focus, spiral, scatter,
-  type, flip... or any custom per-letter motion. Embedded Geist, Geist Mono and
-  Newsreader; other scripts use system fonts.
-- **Rendering**: half-float targets, bloom, AgX/ACES tone mapping, grain,
-  vignette, chromatic aberration, dithered output; adaptive resolution.
-- **Cameras** that keep 16:9 framing, orbit rigs, hand-held sway, keyframed
+<details>
+<summary><b>The engine, in one screen</b> (three.js r187, about 3,500 lines, no other runtime dependencies)</summary>
+
+- **Design space** of 1920 × 1080 that never letterboxes: wider or taller
+  screens show more of the scene.
+- **Beats** with their own clocks: going back rewinds animations, jumping
+  lands on a settled frame, durations stretch to what a scene animates.
+- **Text** drawn per glyph on the GPU with mip-mapped blur. Embedded Geist,
+  Geist Mono and Newsreader; other scripts fall back to system fonts.
+- **Rendering**: half-float targets, six-level bloom, AgX / ACES tone mapping,
+  grain, vignette, chromatic aberration, dithered output, adaptive resolution.
+- **Cameras** that keep 16:9 framing: orbit rigs, hand-held sway, keyframed
   paths, log-scale dollies, off-axis "window" projection.
-- **Transitions**: fade, black, wipe, zoom, shatter, burn, glitch, ripple,
+- **12 transitions**: fade, black, wipe, zoom, shatter, burn, glitch, ripple,
   pixel, slide, portal (the next scene opens inside a window of this one),
   cut. Both scenes keep animating during them.
-- **Sound**, all synthesized: about twenty effects, ambience layers (wind,
-  water, hum, drone...), PADsynth music beds in just intonation that move with
-  the beats, reverb.
-- **Robustness**: shaders compiled during loading; a scene that throws shows
-  its error instead of taking the deck down.
+- **Sound**: state-variable filters, PADsynth pads built by inverse FFT,
+  convolution reverb, six moods, ambience layers (wind, water, speed, hum,
+  drone, tension) and music that moves with the beats.
+- **Robustness**: shaders compile while loading; a scene that throws shows its
+  error on its own slide instead of taking the deck down.
+
+</details>
+
+## FAQ
+
+**Can I export to PowerPoint or PDF?**
+No, on purpose. The HTML file is the product: a PowerPoint slide can't hold a
+live shader or a synthesized score. If you need a file for a video wall or a
+platform that only takes video, use `npm run record`.
+
+**Do I need Claude Code?**
+To *generate* decks, yes: the `/deck` command and its agents run in Claude
+Code. To *write* scenes by hand, edit, build and present, you only need Node.
+
+**Does it work offline / on my company laptop?**
+Yes. The built file loads nothing from the network: fonts, code and sound are
+all inside it.
+
+**What about languages other than English?**
+Write the talk in any language. The embedded fonts cover Latin scripts;
+Chinese, Japanese, Korean and others use the system's fonts, and the per-letter
+animations work the same.
+
+**How heavy is it for the audience's machine?**
+A recent laptop's integrated GPU is enough. The deck measures its own frame
+rate and drops resolution before it drops frames.
+
+## Contributing
+
+New transitions, new sounds, new example decks, fixes: pull requests are
+welcome. Keep the engine free of deck-specific code, and run
+`npm run check -- example` before you send one.
+
+If this made you want to give a talk, **a ⭐ helps other people find it.**
 
 ## Licence
 
-MIT (see `LICENSE`). Bundled fonts: SIL Open Font License 1.1 (`fonts/`).
-three.js: MIT.
+MIT (see [`LICENSE`](LICENSE)). Bundled fonts: SIL Open Font License 1.1
+([`fonts/`](fonts/)). three.js: MIT.

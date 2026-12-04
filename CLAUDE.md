@@ -15,7 +15,11 @@ Commands:
 - `npm run dev -- <slug>`: live preview at http://localhost:5173
 - `npm run build -- <slug>`: `decks/<slug>/dist/<slug>.html`
 - `npm run sounds`: every synthesized sound as WAV in `sounds-preview/`
+- `npm run record -- <slug> [--fps 30] [--size 1920x1080] [--from 2] [--to 4]`: render the deck to MP4 (ffmpeg)
 - `npm run gallery -- example light-years`: rebuild the published decks in `docs/` (GitHub Pages)
+
+READMEs: `README.md` (English) and `README.zh-CN.md` (Chinese) mirror each
+other; change both. The hero animation is `docs/media/hero.webp`.
 
 Rules: there is no PPTX or image export: the HTML file is the product. Scenes
 draw everything procedurally (no images unless the user supplies them). Keep
