@@ -5,6 +5,7 @@
 //   npm run check -- <deck> --only <scene>      one scene alone (file name from deck.json);
 //                                               safe to run for several scenes at once
 //   options: --size 1280x720  --no-trans  --t 3 (scene seconds)  --aspect 4:3 (extra pass)
+//            --mid (also photograph every beat half-way through its animation)
 // Output: decks/<deck>/check/*.png (with --only: check/<scene>/), sheet.png
 //         (all frames on one image), report.md and report.json (errors, blank
 //         frames, timings).
@@ -19,10 +20,11 @@ const opt = (k, d) => {
   const i = args.indexOf(`--${k}`);
   return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d;
 };
-const name = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--') && !['--no-trans', '--dev'].includes(args[i - 1])));
+const name = args.find((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--") && !["--no-trans", "--dev", "--mid"].includes(args[i - 1])));
 const only = opt('only', null);
 const [W, H] = opt('size', '1280x720').split('x').map(Number);
 const sceneT = +opt('t', 3);
+const doMid = args.includes('--mid');
 const doTrans = !args.includes('--no-trans') && !only;
 const aspect = opt('aspect', null);
 
@@ -100,6 +102,13 @@ async function run(w, h, tag) {
       report.shots.push({ file, scene: sc.id, label: `${num} enter (${typeof sc.transition === 'string' ? sc.transition : sc.transition?.type || 'fade'})`, ms: Date.now() - ts, ...(await stats()) });
     }
     for (let b = 0; b < sc.beats; b++) {
+      if (doMid && !tag) {
+        const ts = Date.now();
+        await page.evaluate(([i, b, t]) => window.__deck.test.seek(i, b, { t, p: 0.5 }), [i, b, sceneT]);
+        const file = `${num}-${sc.id}-b${b + 1}-mid.png`;
+        await page.screenshot({ path: path.join(outDir, file) });
+        report.shots.push({ file, scene: sc.id, label: `${num} ${sc.id} beat ${b + 1}/${sc.beats} (mid)`, ms: Date.now() - ts, ...(await stats()) });
+      }
       const ts = Date.now();
       const r = await page.evaluate(([i, b, t]) => window.__deck.test.seek(i, b, { t }).then((r) => ({ error: r.error || null })), [i, b, sceneT]);
       const file = `${num}-${sc.id}-b${b + 1}${tag}.png`;

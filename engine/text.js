@@ -54,14 +54,17 @@ void main(){
 }`;
 
 const FRAG = /* glsl */ `
-uniform sampler2D tAtlas; uniform vec3 uColor; uniform float uOpacity, uIntensity;
+uniform sampler2D tAtlas; uniform vec3 uColor; uniform float uOpacity, uIntensity; uniform vec2 uAtlas;
 in vec2 vUv; in vec4 vCell; in float vAlpha, vBlurUv; in vec3 vTint; in vec2 vBlurDir;
 out vec4 fragColor;
-float tap(vec2 uv){ return all(greaterThanEqual(uv, vCell.xy)) && all(lessThanEqual(uv, vCell.zw)) ? texture(tAtlas, uv).a : 0.; }
+float lod = 0.;
+float tap(vec2 uv){ return all(greaterThanEqual(uv, vCell.xy)) && all(lessThanEqual(uv, vCell.zw)) ? textureLod(tAtlas, uv, lod).a : 0.; }
 void main(){
   float a;
-  if(vBlurUv < 1e-4) a = tap(vUv);
+  if(vBlurUv < 1e-4) a = texture(tAtlas, vUv).a * float(all(greaterThanEqual(vUv, vCell.xy)) && all(lessThanEqual(vUv, vCell.zw)));
   else {
+    // big blurs read smoother mip levels so 12 taps don't look blocky
+    lod = max(0., log2(vBlurUv * uAtlas.x / 3.));
     a = tap(vUv) * .2; float w = .2;
     for(int i = 0; i < 12; i++){
       float ang = float(i) * 2.39996; float r = sqrt((float(i) + .5) / 12.);
@@ -133,6 +136,7 @@ function makeText(str, opts = {}, pxScale, live) {
       uOrigin: { value: new THREE.Vector2(o.x, o.y) },
       uWorld: { value: o.world },
       uPxScale: { value: 1 },
+      uAtlas: { value: new THREE.Vector2(1, 1) },
     },
     transparent: true,
     depthTest: o.depthTest,
@@ -402,6 +406,7 @@ function makeText(str, opts = {}, pxScale, live) {
     texture.needsUpdate = true;
     atlas = { canvas, texture, res };
     material.uniforms.tAtlas.value = texture;
+    material.uniforms.uAtlas.value.set(aw, ah);
 
     // ---- instance attributes
     const n = glyphs.length;

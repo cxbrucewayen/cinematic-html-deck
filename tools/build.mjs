@@ -30,12 +30,12 @@ export function deckDir(name) {
 export function readDeck(dir) {
   const meta = JSON.parse(fs.readFileSync(path.join(dir, 'deck.json'), 'utf8'));
   if (!Array.isArray(meta.scenes) || !meta.scenes.length) throw new Error('deck.json needs "scenes": ["file-name", ...] (files in scenes/)');
-  const files = meta.scenes.map((s) => {
-    const f = path.join(dir, 'scenes', s.endsWith('.js') ? s : `${s}.js`);
-    if (!fs.existsSync(f)) throw new Error(`deck.json lists scene "${s}" but ${path.relative(ROOT, f)} does not exist`);
-    return f;
-  });
+  const files = meta.scenes.map((s) => path.join(dir, 'scenes', s.endsWith('.js') ? s : `${s}.js`));
   return { meta, files };
+}
+
+function mustExist(files) {
+  for (const f of files) if (!fs.existsSync(f)) throw new Error(`deck.json lists scene "${path.basename(f, '.js')}" but ${path.relative(ROOT, f)} does not exist`);
 }
 
 function assetMap(dir) {
@@ -80,6 +80,7 @@ export async function buildDeck(name, { dev = false, write = true, extraScript =
     files = [files[k]];
     meta = { ...meta, gate: false };
   }
+  mustExist(files); // with --only, only the scene being built has to exist
   const slug = path.basename(dir);
   const imp = (p) => JSON.stringify(p.split(path.sep).join('/'));
   const entry = [

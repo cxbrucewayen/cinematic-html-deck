@@ -372,7 +372,11 @@ npm run check -- <deck> --only <scene-id>
 
 Builds, opens the deck headless, and saves a screenshot of every beat (settled,
 as if `s.t = 3`) and of the middle of the transition into the scene, plus
-`check/sheet.png` with all of them and `check/report.md`. Errors (exceptions,
+`check/sheet.png` with all of them and `check/report.md`. Add `--mid` to also
+photograph every beat half-way through its animation (things in motion: rings,
+particles in flight, a camera mid-move), and `--aspect 4:3` for a narrow screen.
+With `--only`, the scene is built alone (other scenes may be missing or broken)
+into `check/<scene>/`, so several scenes can be checked at the same time. Errors (exceptions,
 shader compile errors with the line) and near-blank frames are listed. Look at
 the pictures: that is what the audience will see.
 

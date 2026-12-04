@@ -698,8 +698,9 @@ export async function startDeck({ meta = {}, scenes: defs = [], assets = {} }) {
     get gfx() { return gfx; },
     /** deterministic controls for tools/check.mjs */
     test: {
-      /** show scene i at beat b, settled, as if `t` seconds had passed in the scene */
-      async seek(i, b = 0, { t = 3 } = {}) {
+      /** show scene i at beat b, settled, as if `t` seconds had passed in the scene.
+       *  p < 1 freezes beat b part-way through its animation (0..1 of its duration). */
+      async seek(i, b = 0, { t = 3, p = 1 } = {}) {
         paused = true;
         started = true;
         finishTransition();
@@ -711,6 +712,11 @@ export async function startDeck({ meta = {}, scenes: defs = [], assets = {} }) {
         rt.dir = 1;
         const bb = b < 0 ? rt.beats.length - 1 : Math.min(b, rt.beats.length - 1);
         settle(rt, bb);
+        if (p < 1) {
+          rt.lt[bb] = p * effDur(rt, bb);
+          syncState(rt, 0, t);
+          call(rt, 'update', rt.s);
+        }
         rt.t = t;
         rt.enter = 1; rt.exit = 0;
         frameScene(rt, 0, t);

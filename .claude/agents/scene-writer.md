@@ -51,6 +51,9 @@ the audience sees. Fix and re-run until:
   covered by bright areas;
 - nothing is blank, flat, blown out to white, or stuck in the wrong place.
 
+Run with `--mid` at least once to see every beat half-way through its
+animation: the settled frames never show things in motion.
+
 Also check a narrow screen once: `npm run check -- <slug> --only <id> --aspect 4:3`
 (backgrounds must cover the extra space; content stays in the box).
 
