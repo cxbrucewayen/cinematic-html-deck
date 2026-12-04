@@ -58,7 +58,7 @@ export const TRANSITIONS = {
       vec3 a = radial(tA, vUv, 1. + e * 2.5 * uStr, e * .25 * uStr);
       vec3 b = radial(tB, vUv, .55 + .45 * e, (1. - e) * .2 * uStr);
       float m = smoothstep(.3, .7, uP);
-      outLin(mix(a, b, m) + vec3(sin(uP * 3.14159) * .04)); }`,
+      outLin(mix(a, b, m) * (1. + sin(uP * 3.14159) * .25)); }`,
   },
 
   // A breaks into Voronoi shards that fall away
@@ -144,7 +144,7 @@ export const TRANSITIONS = {
       float w = sin((r - front) * 40.) * exp(-abs(r - front) * 8.) * .02 * uAmt * sin(uP * 3.14159);
       vec2 uv = vUv + normalize(d + 1e-5) * w / vec2(uAspect, 1.);
       float m = smoothstep(front, front - .1, r);
-      outLin(mix(A(uv), B(uv), m) + vec3(w * 4.)); }`,
+      outLin(mix(A(uv), B(uv), m) * (1. + w * 18.)); }`,
   },
 
   // pixelate A up, then resolve B down
@@ -180,17 +180,21 @@ export const TRANSITIONS = {
 
   // B appears inside a window of A (A's portal() corners), then fills the screen
   portal: {
-    dur: 1.6, sound: 'portal', opts: { rect: null },
+    dur: 1.6, sound: 'portal', opts: { rect: null, feather: 1 },
     frag: `uniform mat3 uH; uniform sampler2D tBm; uniform float uFeather;
     void main(){
       vec3 h = uH * vec3(vUv, 1.);
       vec2 uv = h.xy / h.z;
       vec2 fw = fwidth(uv) * 1.2 + 1e-5;
-      vec2 e = min(uv, 1. - uv) / fw;
-      float cov = clamp(min(e.x, e.y), 0., 1.) * step(0., h.z);
+      vec2 d = min(uv, 1. - uv);
+      vec2 soft = fw + uFeather * .035;
+      vec2 e = smoothstep(vec2(0.), soft, d);
+      float cov = e.x * e.y * step(0., h.z) * step(0., min(d.x, d.y));
+      float md = min(d.x, d.y);
+      float rim = exp(-abs(md) / (soft.x * .6 + 1e-4)) * uFeather * step(0., h.z) * step(md, 0.);
       vec3 b = toLin(texture(tBm, clamp(uv, 0., 1.)).rgb);
       vec3 a = A(vUv);
-      outLin(mix(a, b, cov)); }`,
+      outLin(mix(a, b, cov) + rim * .05 * vec3(1., .95, .85)); }`,
   },
 };
 
@@ -235,7 +239,7 @@ export function createTransitions(gfx, view) {
       const start = portalQuad || (o.rect && rectQuad(o.rect)) || rectQuad({ x: 960 - 240, y: 540 - 135, w: 480, h: 270 });
       const quad = start.map((c, i) => [c[0] + (full[i][0] - c[0]) * e, c[1] + (full[i][1] - c[1]) * e]);
       const uvq = quad.map(([x, y]) => view.toUv(x, y));
-      pass.set({ tBm: mip, uH: screenToUnit(uvq) });
+      pass.set({ tBm: mip, uH: screenToUnit(uvq), uFeather: (1 - e) * (o.feather ?? 1) });
     }
     pass.render(out);
   }

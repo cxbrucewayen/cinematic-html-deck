@@ -315,7 +315,7 @@ camera that is still flying in as the picture arrives.
 | `ripple` | 1.4 | `x`, `y` (0..1), `amount` | water |
 | `pixel` | 1.0 | `size` | retro |
 | `slide` | 0.9 | `angle` | push |
-| `portal` | 1.6 | `rect` {x,y,w,h} | the next scene opens inside a window of this one, then fills the screen |
+| `portal` | 1.6 | `rect` {x,y,w,h}, `feather` (soft edge, 0..2) | the next scene opens inside a window of this one, then fills the screen |
 | `cut` | 0 | | instant |
 
 All take `dur` and `sound` (a sound name, or `null` for none).

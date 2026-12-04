@@ -9,7 +9,7 @@ export default {
   transition: { type: 'portal', dur: 1.8 },
   music: { mood: 'epic' },
   beats: [
-    { dur: 3.0, notes: 'This is the Andromeda galaxy, our nearest big neighbour. On a dark night, away from city lights, you can see it with your bare eyes as a faint smudge. It is the farthest thing most of us will ever see with our own eyes.' },
+    { dur: 4.2, notes: 'This is the Andromeda galaxy, our nearest big neighbour. On a dark night, away from city lights, you can see it with your bare eyes as a faint smudge. It is the farthest thing most of us will ever see with our own eyes.' },
     { dur: 3.2, notes: 'The light hitting your eye from it set out two and a half million years ago.' },
     { dur: 1.8, notes: 'Our species, Homo sapiens, is only about 300,000 years old. When this light left, there was nobody here to see it. We arrived just in time to catch it.' },
   ],
@@ -306,7 +306,7 @@ export default {
     const ui = ctx.layer();
     const kicker = ctx.text('ANDROMEDA GALAXY', { font: 'mono', size: 24, x: 120, y: 140, color: theme.muted, letterSpacing: 0.3 });
     const title = ctx.text('2.5 million light years away', { font: theme.display, size: 60, x: 120, y: 210 });
-    const eyes = ctx.text('You can see it with your own eyes on a dark night.', { font: 'sans', size: 26, x: 120, y: 265, color: theme.muted });
+    const eyes = ctx.text('You can see it with your own eyes on a dark night.', { font: 'sans', size: 30, x: 120, y: 268, color: theme.muted });
     const counter = ctx.text('0 years', { font: 'mono', size: 44, x: 1800, y: 960, align: 'right', color: theme.accent });
     const final = ctx.text('This light left before our species existed.', { font: theme.display, italic: true, size: 56, x: 960, y: 900, align: 'center', color: theme.accent, maxWidth: 1600 });
     ui.add(kicker.mesh, title.mesh, eyes.mesh, counter.mesh, final.mesh);
@@ -316,7 +316,9 @@ export default {
     return {
       update(s) {
         const t = s.t;
-        const pull = s.k(0, 0, 3.0, 'io3');
+        // the portal flies us in from far away (s.enter), then beat 1 pulls back out
+        const pull = s.k(0, 1.2, 4.2, 'io3');
+        const dive = M.ease.io3(clamp((s.enter - 0.25) / 0.75));
         const fly = s.k(1, 0, 3.2, 'in2');
         const arrive = s.k(2, 0, 0.35, 'in2');
 
@@ -326,8 +328,11 @@ export default {
         starMat.uniforms.uPx.value = dustMat.uniforms.uPx.value = fmat.uniforms.uPx.value = px;
 
         // camera: from inside an arm out to the whole galaxy (log distance)
-        const radius = logLerp(0.9, 23, pull) * (1 + (1 - s.enter) * -0.25);
-        tgt.copy(startT).lerp(centre, M.ease.io2(clamp(pull * 1.25)));
+        // while the portal opens the whole galaxy sits small in the window (like the bead it came from), and we rush
+        // into it; the dive only applies before the pull-back, so going back from a later beat just shrinks the window
+        const far = 1 - pull;
+        const radius = logLerp(0.9, 23, pull) * logLerp(Math.pow(70, far), 1, dive);
+        tgt.copy(startT).lerp(centre, Math.max(M.ease.io2(clamp(pull * 1.25)), far * (1 - M.ease.in2(dive))));
         tgt.y += lerp(0, 0.2, pull); // galaxy centred a little right of the title
         tgt.x += lerp(0, -1.0, pull);
         tgt.y -= 1.3 * s.k(2, 0.1, 1.6, 'io2'); // beat 3: the galaxy rises to make room for the last line
@@ -335,7 +340,7 @@ export default {
           .orbit({ target: tgt, radius, yaw: lerp(-0.55, 0.05, pull) + Math.sin(t * 0.05) * 0.04, pitch: lerp(0.55, 0.03, pull) })
           .apply(t);
         bulge.quaternion.copy(cam.quaternion);
-        const settle = (1 - 0.18 * s.k(2, 0.2, 1.4)) * lerp(0.28, 1, pull * pull); // dimmer while we are inside it
+        const settle = (1 - 0.18 * s.k(2, 0.2, 1.4)) * lerp(0.28, 1, Math.max(pull * pull, (1 - dive) ** 2)); // dimmer while we are inside it
         starMat.uniforms.uGain.value = glowMat.uniforms.uGain.value = bulgeMat.uniforms.uGain.value = settle;
 
         // photon: log-spaced approach from the near edge into the camera
@@ -369,10 +374,10 @@ export default {
         flashK = fl;
 
         // text
-        const inT = s.k(0, 1.4, 2.8);
-        kicker.show(s.k(0, 1.1, 2.0), { style: 'fade', by: 'char', stagger: 0.6 });
+        const inT = s.k(0, 2.4, 3.8);
+        kicker.show(s.k(0, 2.1, 3.0), { style: 'fade', by: 'char', stagger: 0.6 });
         title.show(inT, { style: 'rise', by: 'word', stagger: 0.45 });
-        eyes.show(s.k(0, 2.0, 3.0), { style: 'rise', by: 'word', stagger: 0.4 });
+        eyes.show(s.k(0, 3.0, 4.0), { style: 'rise', by: 'word', stagger: 0.4 });
         const years = 2500000 * s.k(1, 0.1, 3.2, 'out4');
         const str = fmt(years >= 2499500 ? 2500000 : Math.round(years / 1000) * 1000);
         if (str !== shown) { shown = str; counter.set(str); }
@@ -383,8 +388,8 @@ export default {
         final.show(s.k(2, 0.45, 1.8), { style: 'rise', by: 'word', stagger: 0.5 });
 
         // sound
-        s.cue('riser', s.k(0, 0, 0.05) > 0, { dur: 2.6, gain: 0.45 });
-        s.cue('impact', s.k(0, 2.55, 2.6) > 0, { dur: 2, gain: 0.4 });
+        s.cue('riser', s.k(0, 1.2, 1.25) > 0, { dur: 2.6, gain: 0.45 });
+        s.cue('impact', s.k(0, 3.75, 3.8) > 0, { dur: 2, gain: 0.4 });
         s.cue('whoosh', s.k(1, 0, 0.05) > 0, { dur: 3, gain: 0.3 });
         s.cue('bell', s.k(2, 0.2, 0.25) > 0, { degree: 4, gain: 0.5 });
         s.amb('drone', 0.5);

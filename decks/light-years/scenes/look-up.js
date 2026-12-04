@@ -9,7 +9,7 @@
 export default {
   id: 'look-up',
   title: 'All at once',
-  transition: { type: 'ripple', dur: 1.6, x: 0.5, y: 0.5 },
+  transition: { type: 'ripple', dur: 1.6, x: 0.5, y: 0.5, amount: 0.55 },
   music: { mood: 'warm' },
   beats: [
     { dur: 3.0, notes: 'So here is what really happens when you look up. Light from all those stars arrives in your eye in the same instant. But it set out at very different times: years, centuries, millions of years apart.' },
@@ -153,7 +153,7 @@ export default {
     const ringMat = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uW: { value: 2.0 } },
+      uniforms: { uW: { value: 1.6 } },
       vertexShader: `
         in vec4 aR; in vec3 aC;
         out vec2 vL; out float vR; out float vA; out vec3 vC;
@@ -171,7 +171,7 @@ export default {
           float d = length(vL) - vR;
           float core = exp(-d * d / (uW * uW));
           float halo = exp(-d * d / (uW * uW * 30.)) * .05;
-          float wake = d < 0. ? exp(d / 50.) * .022 * smoothstep(0., 40., vR) : 0.;
+          float wake = d < 0. ? exp(d / 50.) * .012 * smoothstep(0., 40., vR) : 0.;
           fragColor = vec4(vC * vA * (core * 1.15 + halo + wake), 1.);
         }`,
     });
@@ -265,9 +265,9 @@ export default {
           let a = 0;
           if (rad > 0) {
             const birth = M.smooth(M.clamp(rad / 40, 0, 1));
-            const fade = 1 - M.smooth(M.clamp(since / 1.4, 0, 1));
+            const fade = 1 - M.smooth(M.clamp(since / 1.0, 0, 1));
             const meet = 1 + 0.9 * Math.exp(-Math.abs(since) * 6);
-            a = birth * fade * meet * (0.75 + 0.25 * p.age);
+            a = birth * fade * meet * (0.5 + 0.3 * p.age);
           }
           rAR.setXYZW(i, p.x, p.y, Math.max(rad, 0), a);
         }

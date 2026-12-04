@@ -7,7 +7,7 @@
 export default {
   id: 'time-ruler',
   title: 'The farther, the older',
-  transition: { type: 'wipe', dur: 1.1, angle: 180, glow: 1.2 },
+  transition: { type: 'wipe', dur: 1.1, angle: 180, soft: 0.008, glow: 0.45 },
   music: { mood: 'warm' },
   beats: [
     {
@@ -126,7 +126,7 @@ export default {
       const m = new THREE.Mesh(quad, rectMat(col));
       m.position.set(x, LY, 0);
       glow.add(m);
-      const t = ctx.text(label, { font: 'mono', size: 16, x, y: LY + 38, align: 'center', color: theme.muted, letterSpacing: 0.15 });
+      const t = ctx.text(label, { font: 'mono', size: 20, x, y: LY + 42, align: 'center', color: theme.muted, letterSpacing: 0.05 });
       return { x, m, t };
     });
 
@@ -163,7 +163,7 @@ export default {
     // NOW marker
     const nowBead = mkBead(XR, ctx.color('#fff1d6'), 4.2);
     const ui = ctx.layer();
-    const nowLabel = ctx.text('NOW · YOU', { font: 'mono', size: 20, x: 1822, y: LY - 30, align: 'right', color: theme.ink, letterSpacing: 0.2 });
+    const nowLabel = ctx.text('NOW · YOU', { font: 'mono', size: 22, x: 1822, y: LY - 30, align: 'right', color: theme.ink, letterSpacing: 0.12 });
 
     // objects: x from the log formula, label side and stem length
     const OBJ = [
@@ -172,7 +172,7 @@ export default {
       { name: 'Sirius', time: '8.6 years', x: 769, up: 1, h: 150 },
       { name: 'Vega', time: '25 years', x: 719, up: 0, h: 100 },
       { name: 'Pleiades', time: 'about 440 years', x: 584, up: 1, h: 110 },
-      { name: 'Orion Nebula', time: 'about 1,300 years', x: 532, up: 0, h: 100 },
+      { name: 'Orion Nebula', time: 'about 1,300 years', x: 532, up: 0, h: 170 },
       { name: 'Andromeda galaxy', time: '2.5 million years', x: 179, up: 1, h: 160, left: true },
     ].map((o, i) => {
       const gold = i < 2;
@@ -185,11 +185,11 @@ export default {
       const tx = o.left ? o.x - 12 : o.x;
       let name, time;
       if (o.up) {
-        time = ctx.text(o.time, { font: 'mono', size: 18, x: tx, y: LY - o.h - 14, align, color: hex, letterSpacing: 0.04 });
-        name = ctx.text(o.name, { font: theme.body, size: 24, x: tx, y: LY - o.h - 42, align, color: theme.ink });
+        time = ctx.text(o.time, { font: 'mono', size: 24, x: tx, y: LY - o.h - 14, align, color: hex, letterSpacing: 0.04 });
+        name = ctx.text(o.name, { font: theme.body, size: 30, x: tx, y: LY - o.h - 50, align, color: theme.ink });
       } else {
-        name = ctx.text(o.name, { font: theme.body, size: 24, x: tx, y: LY + o.h + 10, align, anchor: 'top', color: theme.ink });
-        time = ctx.text(o.time, { font: 'mono', size: 18, x: tx, y: LY + o.h + 42, align, anchor: 'top', color: hex, letterSpacing: 0.04 });
+        name = ctx.text(o.name, { font: theme.body, size: 30, x: tx, y: LY + o.h + 10, align, anchor: 'top', color: theme.ink });
+        time = ctx.text(o.time, { font: 'mono', size: 24, x: tx, y: LY + o.h + 48, align, anchor: 'top', color: hex, letterSpacing: 0.04 });
       }
       ui.add(name.mesh, time.mesh);
       return { ...o, bead, stem, name, time };
@@ -197,7 +197,7 @@ export default {
 
     // ---------------------------------------------------------------- text
     const head = ctx.text('The farther away, the older the light', { font: theme.display, size: 64, x: 120, y: 170, color: theme.ink, maxWidth: 1680 });
-    const ly = ctx.text('1 light year = the distance light travels in a year ≈ 9.5 trillion km', { font: 'mono', size: 22, x: 120, y: 230, color: theme.muted, maxWidth: 1680 });
+    const ly = ctx.text('1 light year = the distance light travels in a year ≈ 9.5 trillion km', { font: 'mono', size: 26, x: 120, y: 234, color: theme.muted, maxWidth: 1680 });
     ui.add(head.mesh, ly.mesh, nowLabel.mesh);
     for (const t of TICKS) ui.add(t.t.mesh);
 
@@ -274,8 +274,9 @@ export default {
         ctx.draw(ui, view.cam, target, { clear: false });
       },
       portal() {
-        const x = OBJ[6].x, y = LY, r = 45;
-        return [[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]];
+        // a 16:9 window (so the galaxy is not squashed) centred on the bead
+        const x = OBJ[6].x, y = LY, w = 80, h = 45;
+        return [[x - w, y - h], [x + w, y - h], [x + w, y + h], [x - w, y + h]];
       },
     };
   },

@@ -27,9 +27,9 @@ export default {
     const MOON0 = new THREE.Vector3(30 - R_M, 0, 0), EARTH0 = new THREE.Vector3(R_E, 0, 0);
     const SUN1 = new THREE.Vector3(-11740 + R_S, 0, 0), EARTH1 = new THREE.Vector3(-R_E, 0, 0);
     const BG = ctx.color('bg');
-    const D0 = 49, D1 = 16200; // camera distances: Earth-Moon framing, Earth-Sun framing
+    const D0 = 44, D1 = 16200; // camera distances: Earth-Moon framing, Earth-Sun framing
     const MID0 = 15, MID1 = -5870; // camera target x for those distances
-    const LIFT = 1.2 / 49; // target y per unit distance: bodies sit a little below centre
+    const LIFT = 1.2 / 44; // target y per unit distance: bodies sit a little below centre
 
     // ---------------------------------------------------------------- 3-D world
     const scene = new THREE.Scene();
@@ -157,7 +157,7 @@ export default {
         pos.set([-700 + r() * 3320, -620 + r() * 2320, 0], i * 3);
         const b = r() ** 4;
         size[i] = 1.4 + b * 2.6;
-        const c = new THREE.Color(1, 1, 1).lerp(r() < 0.5 ? warm : cool, 0.35 + r() * 0.4).multiplyScalar(0.05 + b * 0.5);
+        const c = new THREE.Color(1, 1, 1).lerp(r() < 0.5 ? warm : cool, 0.35 + r() * 0.4).multiplyScalar(0.09 + b * 0.7);
         col.set([c.r, c.g, c.b], i * 3);
         ph[i] = r() * 100;
       }
@@ -226,6 +226,7 @@ export default {
     const sunGlow = sprite('glow', new THREE.Color(1, 0.72, 0.38), { uCore: 0.06, uHalo: 0.35 });
     const earthDot = sprite('glow', ctx.color('accent2').multiplyScalar(1.2), { uCore: 0.25, uHalo: 0.25 });
     const earthRing = sprite('ring', ctx.color(theme.ink).multiplyScalar(0.55), { uR: 0.8, uW: 0.04 });
+    const moonRing = sprite('ring', ctx.color(theme.ink).multiplyScalar(0.45), { uR: 0.8, uW: 0.04 });
     const flash = sprite('glow', ctx.color('accent2').lerp(new THREE.Color(1, 1, 1), 0.4), { uCore: 0.12, uHalo: 0.6 });
     const mkPhoton = () => ({
       trail: sprite('trail', photonCol.clone()),
@@ -236,12 +237,12 @@ export default {
     // ---------------------------------------------------------------- text
     const ui = ctx.layer();
     const head = ctx.text('Light is fast. Not instant.', { font: theme.display, size: 64, x: 120, y: 150 });
-    const speed = ctx.text('300,000 km every second', { font: 'mono', size: 26, x: 120, y: 205, color: theme.muted, letterSpacing: 0.08 });
+    const speed = ctx.text('300,000 km every second', { font: 'mono', size: 30, x: 120, y: 210, color: theme.muted, letterSpacing: 0.08 });
     const watch = ctx.text('0.0 s', { font: 'mono', size: 56, x: 1800, y: 160, align: 'right', color: theme.accent });
-    const sped = ctx.text('sped up', { font: 'mono', size: 18, x: 1800, y: 200, align: 'right', color: theme.muted, letterSpacing: 0.2 });
-    const moonLbl = ctx.text('MOON · 1.3 SECONDS', { font: 'mono', size: 24, color: theme.ink, letterSpacing: 0.2, align: 'center' });
-    const sunLbl = ctx.text('SUN · 8 MINUTES 20 SECONDS', { font: 'mono', size: 24, color: theme.accent, letterSpacing: 0.2, align: 'center' });
-    const earthLbl = ctx.text('EARTH', { font: 'mono', size: 20, color: theme.muted, letterSpacing: 0.25, align: 'center' });
+    const sped = ctx.text('sped up', { font: 'mono', size: 26, x: 1800, y: 208, align: 'right', color: theme.muted, letterSpacing: 0.2 });
+    const moonLbl = ctx.text('MOON · 1.3 SECONDS', { font: 'mono', size: 30, color: theme.ink, letterSpacing: 0.2, align: 'center' });
+    const sunLbl = ctx.text('SUN · 8 MINUTES 20 SECONDS', { font: 'mono', size: 30, color: theme.accent, letterSpacing: 0.2, align: 'center' });
+    const earthLbl = ctx.text('EARTH', { font: 'mono', size: 28, color: theme.muted, letterSpacing: 0.25, align: 'center' });
     ui.add(head.mesh, speed.mesh, watch.mesh, sped.mesh, moonLbl.mesh, sunLbl.mesh, earthLbl.mesh);
     let watchStr = '0.0 s';
 
@@ -338,6 +339,12 @@ export default {
         place(earthRing, ex, ey, 48 * lerp(1.6, 1, ringIn));
         earthRing.material.uniforms.uI.value = ringIn;
         earthRing.visible = ringIn > 0.001;
+
+        // a thin marker ring so the small true-scale Moon is easy to find; gone on the pull-back
+        const mIn = s.k(0, 0.8, 1.6, 'out3') * (1 - s.k(2, 0, 0.4));
+        place(moonRing, mx, my, Math.max(mR * 2, 8) + 34 * lerp(1.5, 1, mIn));
+        moonRing.material.uniforms.uI.value = mIn;
+        moonRing.visible = mIn > 0.001;
 
         // arrival flash at the Earth
         const fl = fl1 * 0.6 + fl2;
