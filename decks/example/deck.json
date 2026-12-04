@@ -12,5 +12,12 @@
     "key": "D3",
     "mood": "warm"
   },
-  "scenes": ["title", "compound", "votes", "tomorrow"]
+  "poster": "03-votes-b2",
+  "blurb": "Why one percent a day adds up: 365 bars of compounding growth, 40,000 particles casting votes, and a sunrise question. The reference deck, written by hand.",
+  "scenes": [
+    "title",
+    "compound",
+    "votes",
+    "tomorrow"
+  ]
 }

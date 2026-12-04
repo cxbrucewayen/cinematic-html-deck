@@ -15,6 +15,7 @@ Commands:
 - `npm run dev -- <slug>`: live preview at http://localhost:5173
 - `npm run build -- <slug>`: `decks/<slug>/dist/<slug>.html`
 - `npm run sounds`: every synthesized sound as WAV in `sounds-preview/`
+- `npm run gallery -- example light-years`: rebuild the published decks in `docs/` (GitHub Pages)
 
 Rules: there is no PPTX or image export: the HTML file is the product. Scenes
 draw everything procedurally (no images unless the user supplies them). Keep

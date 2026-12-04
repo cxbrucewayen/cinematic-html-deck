@@ -10,7 +10,8 @@
     "dev": "node tools/dev.mjs",
     "check": "node tools/check.mjs",
     "new": "node tools/new-deck.mjs",
-    "sounds": "node tools/sounds.mjs"
+    "sounds": "node tools/sounds.mjs",
+    "gallery": "node tools/gallery.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

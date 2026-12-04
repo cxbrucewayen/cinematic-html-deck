@@ -12,6 +12,15 @@ in a headless browser, fixes what's wrong, and hands you the file.
 
 ![The example deck, every beat](docs/example-sheet.jpg)
 
+**Watch the examples in your browser:**
+https://cxbrucewayen.github.io/cinematic-html-deck/
+
+- [One Percent](https://cxbrucewayen.github.io/cinematic-html-deck/decks/example.html):
+  the reference deck (`decks/example/`), written by hand.
+- [Looking Back](https://cxbrucewayen.github.io/cinematic-html-deck/decks/light-years.html):
+  made end to end by `/deck` and its sub-agents (`decks/light-years/`, with
+  the storyboard they wrote).
+
 ## Make a deck
 
 In Claude Code, in this repository:
@@ -104,6 +113,7 @@ complete four-scene deck with its storyboard.
 | `npm run check -- <deck>` | headless screenshots of every beat and transition, contact sheet, error report (needs Playwright: `npm i -D playwright && npx playwright install chromium`) |
 | `npm run dev -- <deck>` | live preview |
 | `npm run sounds` | every synthesized sound as a WAV file |
+| `npm run gallery -- <deck> ...` | publish decks to `docs/` (GitHub Pages) with a gallery page |
 
 ## What the engine does
 

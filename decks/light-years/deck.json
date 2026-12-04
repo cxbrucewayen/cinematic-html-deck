@@ -12,5 +12,13 @@
     "key": "E3",
     "mood": "dream"
   },
-  "scenes": ["title", "light-speed", "time-ruler", "andromeda", "look-up"]
+  "poster": "01-title-b2",
+  "blurb": "Looking at the night sky means looking back in time. A light particle racing from Moon to Earth, a timeline of starlight, an 80,000-star galaxy and a sky of arriving light. Made end to end by the /deck sub-agents.",
+  "scenes": [
+    "title",
+    "light-speed",
+    "time-ruler",
+    "andromeda",
+    "look-up"
+  ]
 }
