@@ -1,0 +1,5 @@
+node_modules/
+decks/*/dist/
+decks/*/check/
+sounds-preview/
+.DS_Store
