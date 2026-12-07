@@ -430,6 +430,9 @@ function makeText(str, opts = {}, pxScale, live) {
     geo.setAttribute('aFx', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage));
     geo.instanceCount = n;
+    // three.js caches the drawable instance count from the first attributes it
+    // bound; without this a longer string after set() loses its last glyphs.
+    geo._maxInstanceCount = undefined;
     t.glyphs = glyphs;
     t.commit();
   }

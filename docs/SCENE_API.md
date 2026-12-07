@@ -167,7 +167,7 @@ render(target, s) {
 | `view` | The design space (above): `x0 y0 x1 y1 w h scale aspect cam`, `project(vec3, camera) -> [x, y, depth]`, `rectOf(points, camera)`, `toClip`, `fromClip`, `toUv` |
 | `gfx` | The renderer layer: `gfx.renderer`, `gfx.width/height` (drawing buffer px), `gfx.time` |
 | `text(str, opts)` | Animated GPU text (below) |
-| `layer()` | A new `THREE.Scene` for 2-D work: positions in design px, draw it with `view.cam` |
+| `layer()` | A new `THREE.Scene` for 2-D work: positions in design px, draw it with `view.cam`. `view.cam` flips y, so your own meshes there need `side: THREE.DoubleSide` (text already has it) |
 | `camera(opts)`, `rig(cam)`, `cameraPath(keys)`, `cams` | Camera kit (below) |
 | `target(opts)` | A render target that follows the screen size |
 | `pass(frag, uniforms)` | A full-screen shader pass |
