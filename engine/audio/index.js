@@ -21,6 +21,12 @@ const MOODS = {
 export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
   let ac = null, master, comp, sfxBus, musicBus, ambBus, verb, verbSend;
   let muted = !enabled;
+  // record mode (tools/record.mjs): an OfflineAudioContext whose clock is the
+  // deck's frame clock, so the sound lines up with off-line rendered video
+  let offline = null; // { seconds, sampleRate, clock: () => seconds }
+  const now = () => (offline ? Math.max(0, offline.clock()) : ac.currentTime);
+  const wall = () => (offline ? offline.clock() * 1000 : performance.now());
+  const running = () => !!ac && (offline ? true : ac.state === 'running');
   const root = noteHz(key);
   const cache = new Map();
   const ambience = new Map();
@@ -30,9 +36,13 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
 
   function ensure() {
     if (ac || !enabled) return ac;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    ac = new AC({ latencyHint: 'interactive' });
+    if (offline) {
+      ac = new OfflineAudioContext(2, Math.ceil(offline.seconds * offline.sampleRate), offline.sampleRate);
+    } else {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC({ latencyHint: 'interactive' });
+    }
     master = ac.createGain();
     master.gain.value = muted ? 0 : volume;
     comp = ac.createDynamicsCompressor();
@@ -95,7 +105,7 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
    * degree (scale degree instead of freq), delay (s), verb (reverb send 0..1).
    */
   function play(name, o = {}) {
-    if (!ensure() || muted || ac.state !== 'running') return;
+    if (!ensure() || muted || !running()) return;
     const opt = { ...o };
     if (TONAL.has(name)) {
       if (opt.degree != null) opt.freq = degree(opt.degree, opt.octave ?? 2);
@@ -116,14 +126,14 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
       node = node.connect(p);
     }
     node.connect(sfxBus);
-    src.start(ac.currentTime + (opt.delay ?? 0));
+    src.start(now() + (opt.delay ?? 0));
   }
 
   // ---------------------------------------------------------------- ambience
   const AMB = {
-    wind: (a) => noiseLayer(a, 'bp', 500, 0.8, (v, f) => f.frequency.setTargetAtTime(300 + v * 1400, a.currentTime, 0.4)),
-    water: (a) => noiseLayer(a, 'lp', 900, 0.5, (v, f) => f.frequency.setTargetAtTime(500 + v * 1200, a.currentTime, 0.4), true),
-    speed: (a) => noiseLayer(a, 'hp', 1500, 0.6, (v, f) => f.frequency.setTargetAtTime(800 + v * 5000, a.currentTime, 0.2)),
+    wind: (a) => noiseLayer(a, 'bp', 500, 0.8, (v, f) => f.frequency.setTargetAtTime(300 + v * 1400, now(), 0.4)),
+    water: (a) => noiseLayer(a, 'lp', 900, 0.5, (v, f) => f.frequency.setTargetAtTime(500 + v * 1200, now(), 0.4), true),
+    speed: (a) => noiseLayer(a, 'hp', 1500, 0.6, (v, f) => f.frequency.setTargetAtTime(800 + v * 5000, now(), 0.2)),
     hum: (a) => toneLayer(a, [root / 2, root, root * 1.5], 0.25),
     drone: (a) => padLayer(a, [{ f: root / 2 }, { f: root * 0.75 }], (h) => 1 / h ** 1.5, 60),
     tension: (a) => padLayer(a, [{ f: root }, { f: jiFreq(root, 1) }, { f: jiFreq(root, 6) }], (h) => 1 / h ** 1.1, 120),
@@ -145,7 +155,7 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
     f.frequency.value = freq; f.Q.value = q;
     const g = a.createGain(); g.gain.value = 0;
     src.connect(f).connect(g).connect(ambBus);
-    src.start();
+    src.start(now());
     return { gain: g, set: (v) => onValue(v, f) };
   }
 
@@ -154,7 +164,7 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
     for (const f of freqs) {
       const o = a.createOscillator(); o.frequency.value = f;
       const og = a.createGain(); og.gain.value = amp / freqs.length;
-      o.connect(og).connect(g); o.start();
+      o.connect(og).connect(g); o.start(now());
     }
     g.connect(ambBus);
     return { gain: g, set: () => {} };
@@ -165,7 +175,7 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
     const src = a.createBufferSource();
     src.buffer = toBuffer(b); src.loop = true;
     const g = a.createGain(); g.gain.value = 0;
-    src.connect(g).connect(ambBus); src.start();
+    src.connect(g).connect(ambBus); src.start(now());
     return { gain: g, set: () => {} };
   }
 
@@ -178,7 +188,7 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
       ambience.set(name, L);
     }
     L.value = clamp(value, 0, 1);
-    L.last = performance.now();
+    L.last = wall();
   }
 
   // ---------------------------------------------------------------- music
@@ -214,16 +224,16 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
     lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.3;
     const g = ac.createGain();
     g.gain.value = 0;
-    g.gain.setTargetAtTime(m.gain, ac.currentTime, fade / 3);
+    g.gain.setTargetAtTime(m.gain, now(), fade / 3);
     src.connect(lp).connect(g).connect(musicBus);
-    src.start(ac.currentTime, Math.random() * 2);
+    src.start(now(), Math.random() * 2);
     return { src, g };
   }
   function stopVoice(v, fade) {
     if (!v) return;
-    v.g.gain.cancelScheduledValues(ac.currentTime);
-    v.g.gain.setTargetAtTime(0, ac.currentTime, fade / 3);
-    v.src.stop(ac.currentTime + fade * 2);
+    v.g.gain.cancelScheduledValues(now());
+    v.g.gain.setTargetAtTime(0, now(), fade / 3);
+    v.src.stop(now() + fade * 2);
   }
 
   /** scene music: { mood: 'warm'|'bright'|'dark'|'tense'|'dream'|'epic'|'none', pluck: true } */
@@ -256,17 +266,30 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
   /** called by the deck every frame: ambience dead-man switch */
   function tick() {
     if (!ac) return;
-    const now = performance.now();
+    const t = wall();
     for (const L of ambience.values()) {
-      const alive = now - L.last < 300;
+      const alive = t - L.last < 300;
       const v = alive && !muted ? L.value : 0;
-      L.node.gain.gain.setTargetAtTime(v * 0.5, ac.currentTime, alive ? 0.15 : 0.6);
+      L.node.gain.gain.setTargetAtTime(v * 0.5, now(), alive ? 0.15 : 0.6);
       if (alive) L.node.set(L.value);
     }
   }
 
   const api = {
-    get ready() { return !!ac && ac.state === 'running'; },
+    get ready() { return running(); },
+    /** record mode: render `seconds` of sound off-line, timed by clock() (seconds) */
+    record(seconds, clock, sampleRate = 48000) {
+      if (ac) throw new Error('audio.record() must be called before any sound plays');
+      offline = { seconds, sampleRate, clock };
+      enabled = true;
+      muted = false;
+      return ensure();
+    },
+    /** record mode: render everything scheduled so far; resolves to an AudioBuffer */
+    render() {
+      if (!offline || !ac) return Promise.reject(new Error('not recording'));
+      return ac.startRendering();
+    },
     get muted() { return muted; },
     /** first user gesture: create / resume the context */
     unlock() {
@@ -276,7 +299,7 @@ export function createAudio({ enabled = true, key = 'D3', volume = 0.8 } = {}) {
     },
     mute(m = !muted) {
       muted = m;
-      if (ac) master.gain.setTargetAtTime(muted ? 0 : volume, ac.currentTime, 0.05);
+      if (ac) master.gain.setTargetAtTime(muted ? 0 : volume, now(), 0.05);
       return muted;
     },
     play,

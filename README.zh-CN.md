@@ -179,7 +179,7 @@ npm run dev -- my-talk
 | `npm run build -- <deck>` | 在 `decks/<deck>/dist/` 生成一个自包含的 HTML 文件 |
 | `npm run dev -- <deck>` | 实时预览，保存即刷新 |
 | `npm run check -- <deck>` | 无头浏览器截下每个节拍和转场，生成缩略图总览和错误报告 |
-| `npm run record -- <deck>` | 把演示渲染成 MP4（需要 ffmpeg） |
+| `npm run record -- <deck>` | 按自动播放的节奏把演示渲染成带声音的 MP4（需要 ffmpeg） |
 | `npm run sounds` | 把每个合成音效导出为 WAV 文件 |
 | `npm run gallery -- <deck> ...` | 把演示发布到 `docs/`（GitHub Pages），附带展示页 |
 

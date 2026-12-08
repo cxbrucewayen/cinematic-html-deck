@@ -185,7 +185,7 @@ on save. Everything a scene can use is in
 | `npm run build -- <deck>` | one self-contained HTML file in `decks/<deck>/dist/` |
 | `npm run dev -- <deck>` | live preview with reload |
 | `npm run check -- <deck>` | headless screenshots of every beat and transition, contact sheet, error report |
-| `npm run record -- <deck>` | render the deck to MP4 (needs ffmpeg) |
+| `npm run record -- <deck>` | render the deck to an MP4 with its sound, paced like autoplay (needs ffmpeg) |
 | `npm run sounds` | every synthesized sound as a WAV file |
 | `npm run gallery -- <deck> ...` | publish decks to `docs/` (GitHub Pages) with a gallery page |
 

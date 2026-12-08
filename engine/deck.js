@@ -691,7 +691,7 @@ export async function startDeck({ meta = {}, scenes: defs = [], assets = {} }) {
     meta,
     theme,
     errors,
-    scenes: runtimes.map((r) => ({ id: r.id, title: r.title, beats: r.beats.length, notes: r.beats.map((b) => b.notes), transition: r.def.transition ?? 'fade', get durs() { return r.beats.map((_, i) => effDur(r, i)); } })),
+    scenes: runtimes.map((r) => ({ id: r.id, title: r.title, beats: r.beats.length, notes: r.beats.map((b) => b.notes), transition: r.def.transition ?? 'fade', transitionDur: trans.info(r.def.transition).dur, holds: r.beats.map((b) => b.hold ?? 1.6), get durs() { return r.beats.map((_, i) => effDur(r, i)); } })),
     state: () => ({ ...info(), transition: tr ? { p: tr.p, back: tr.back } : null, quality: QUALITY[qLevel], fps: Math.round(1000 / ema) }),
     next, prev, go,
     audio,
@@ -755,6 +755,36 @@ export async function startDeck({ meta = {}, scenes: defs = [], assets = {} }) {
         for (let k = 0; k < n; k++) frame(dt);
       },
       pause(v = true) { paused = v; },
+      /** autoplay on/off (tools/record.mjs plays the deck with its own pacing) */
+      autoplay(v = true) { autoplay = v; },
+      /** start off-line sound for a recording: `seconds` long, time 0 = now minus `lead` */
+      recordAudio(seconds, lead = 0) {
+        const c0 = clock + lead;
+        audio.record(seconds, () => clock - c0);
+        audio.setMood(runtimes[cur].def.music ?? { mood: theme.mood }, 0.05);
+        return !!audio.context;
+      },
+      /** render the recorded sound to a 16-bit stereo WAV, kept in the page; returns its size */
+      async renderAudio() {
+        const buf = await audio.render();
+        const n = buf.length, ch = [buf.getChannelData(0), buf.getChannelData(1)];
+        const out = new DataView(new ArrayBuffer(44 + n * 4));
+        const str = (o, t) => [...t].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+        str(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); str(8, 'WAVEfmt ');
+        out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 2, true);
+        out.setUint32(24, buf.sampleRate, true); out.setUint32(28, buf.sampleRate * 4, true);
+        out.setUint16(32, 4, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * 4, true);
+        for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < 2; c++, o += 2) out.setInt16(o, Math.round(clamp(ch[c][i], -1, 1) * 32767), true);
+        this._wav = new Uint8Array(out.buffer);
+        return this._wav.length;
+      },
+      /** a base64 slice of the rendered WAV */
+      audioChunk(offset, length) {
+        const b = this._wav.subarray(offset, offset + length);
+        let s = '';
+        for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+        return btoa(s);
+      },
     },
   };
   window.__deck = api;
