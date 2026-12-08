@@ -1,0 +1,28 @@
+{
+  "title": "Three Minutes of Forever",
+  "lang": "en",
+  "beatSound": false,
+  "theme": {
+    "bg": "#030308",
+    "ink": "#f5f2ea",
+    "muted": "#8e8c99",
+    "accent": "#ff8f4a",
+    "accent2": "#7cf0d6",
+    "display": "sans",
+    "body": "mono",
+    "key": "A2",
+    "mood": "dream"
+  },
+  "poster": "01-big-bang-b3",
+  "blurb": "The whole life of the universe in three minutes: a Big Bang of 80,000 particles, the first stars lighting a cosmic web, all of history on one clock face, a dive into the last half-millisecond, a red giant, the last stars going out and a candle at the end of time.",
+  "scenes": [
+    "big-bang",
+    "first-light",
+    "cosmic-day",
+    "last-second",
+    "hourglass",
+    "red-giant",
+    "long-dark",
+    "forever"
+  ]
+}

@@ -16,7 +16,7 @@
 [![Claude Code](https://img.shields.io/badge/made%20with-Claude%20Code-d97757?style=flat-square)](https://claude.com/claude-code)
 [![no PowerPoint](https://img.shields.io/badge/PowerPoint-%E4%B8%8D%E9%9C%80%E8%A6%81-333?style=flat-square)](#常见问题)
 
-<a href="https://cxbrucewayen.github.io/cinematic-html-deck/"><img src="docs/media/hero.webp" alt="用 cinematic-html-deck 做的两份演示正在播放" width="760"></a>
+<a href="https://cxbrucewayen.github.io/cinematic-html-deck/"><img src="docs/media/hero.webp" alt="《三分钟的永恒》片段：宇宙大爆炸、第一批恒星、宇宙时钟、冲进最后一秒、红巨星、一支蜡烛" width="760"></a>
 
 **[▶ 在线观看演示](https://cxbrucewayen.github.io/cinematic-html-deck/)**：直接在浏览器里运行，带声音（点击开始）
 
@@ -42,6 +42,16 @@
   打磨。任何场景你也都可以亲手改。
 
 ## 示例
+
+<a href="https://cxbrucewayen.github.io/cinematic-html-deck/decks/deep-time.html"><img src="docs/media/deep-time.jpg" alt="Three Minutes of Forever"></a>
+
+**[Three Minutes of Forever（三分钟的永恒）](https://cxbrucewayen.github.io/cinematic-html-deck/decks/deep-time.html)**：用三分钟讲完宇宙的一生，
+与其说是演讲，不如说是一部短片。寂静之后，八万个粒子的大爆炸；第一批恒星点亮宇宙网；
+整部历史压进一个由光组成的 24 小时时钟；冲进时间隧道里的最后两秒，一个人的一生只有
+半毫秒；一只沙漏（“你在这里”）；太阳膨胀成红巨星；最后的恒星按十的幂次逐一熄灭；
+时间尽头的一支蜡烛。**完全由 `/deck` 端到端生成**：导演智能体写了
+[分镜](decks/deep-time/STORYBOARD.md)，八个场景作者并行完成八个场景，审阅者负责打磨。
+按 <kbd>A</kbd> 自动播放，全片 3 分钟，配有合成配乐。
 
 <table>
 <tr>

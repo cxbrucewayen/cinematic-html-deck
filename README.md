@@ -16,7 +16,7 @@ checks every frame in a headless browser, and fixes what's wrong.
 [![Claude Code](https://img.shields.io/badge/made%20with-Claude%20Code-d97757?style=flat-square)](https://claude.com/claude-code)
 [![no PowerPoint](https://img.shields.io/badge/PowerPoint-not%20needed-333?style=flat-square)](#faq)
 
-<a href="https://cxbrucewayen.github.io/cinematic-html-deck/"><img src="docs/media/hero.webp" alt="Two decks made with cinematic-html-deck, playing" width="760"></a>
+<a href="https://cxbrucewayen.github.io/cinematic-html-deck/"><img src="docs/media/hero.webp" alt="Moments from Three Minutes of Forever, a deck made with cinematic-html-deck: the Big Bang, the first stars, a cosmic clock, a dive into the last second, a red giant, a candle" width="760"></a>
 
 **[▶ Watch the live decks](https://cxbrucewayen.github.io/cinematic-html-deck/)** — they run in your browser, sound included (click to start)
 
@@ -44,6 +44,19 @@ double-click:
   write, test and polish it. You can still edit any scene by hand.
 
 ## The examples
+
+<a href="https://cxbrucewayen.github.io/cinematic-html-deck/decks/deep-time.html"><img src="docs/media/deep-time.jpg" alt="Three Minutes of Forever"></a>
+
+**[Three Minutes of Forever](https://cxbrucewayen.github.io/cinematic-html-deck/decks/deep-time.html)**: the whole life of the universe in three
+minutes, a short film more than a talk. Silence, then a Big Bang of 80,000
+particles; the first stars lighting a cosmic web; all of history on one
+24-hour clock of light; a dive down a tunnel of time into the last two
+seconds, where one human life is half a millisecond; an hourglass ("you are
+here"); the Sun swelling into a red giant; the last stars going out on powers
+of ten; a candle at the end of time. Made **end to end by `/deck`**: a director
+agent wrote [the storyboard](decks/deep-time/STORYBOARD.md), eight scene
+writers built the eight scenes in parallel, a reviewer polished it. Press
+<kbd>A</kbd> for autoplay; it runs 3:00 with its synthesized score.
 
 <table>
 <tr>
