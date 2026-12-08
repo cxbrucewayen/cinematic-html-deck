@@ -755,6 +755,9 @@ export async function startDeck({ meta = {}, scenes: defs = [], assets = {} }) {
         for (let k = 0; k < n; k++) frame(dt);
       },
       pause(v = true) { paused = v; },
+      /** clocks, for tools/record.mjs: the deck clock and every scene's own time */
+      snapshot() { return { clock, index: cur, beat: runtimes[cur].beat, ts: runtimes.map((r) => r.t), transition: !!tr, autoplay }; },
+      setClock(v) { clock = v; gfx.time = v; },
       /** autoplay on/off (tools/record.mjs plays the deck with its own pacing) */
       autoplay(v = true) { autoplay = v; },
       /** start off-line sound for a recording: `seconds` long, time 0 = now minus `lead` */
