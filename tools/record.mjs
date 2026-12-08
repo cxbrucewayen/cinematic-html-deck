@@ -79,7 +79,8 @@ const browser0 = await launch();
 const page0 = await open(browser0, 320, 180);
 const scenes = await page0.evaluate(() => window.__deck.scenes.map((s) => ({ id: s.id, durs: s.durs, holds: s.holds, tdur: s.transitionDur })));
 let expect = 0;
-for (let i = from; i <= to; i++) expect += scenes[i].durs.reduce((a, d, b) => a + d + scenes[i].holds[b], 0) + (i > from ? scenes[i].tdur : 0);
+// transitions play over beat 0, so a scene lasts the sum of its beats' dur + hold
+for (let i = from; i <= to; i++) expect += scenes[i].durs.reduce((a, d, b) => a + d + scenes[i].holds[b], 0);
 const audioSecs = expect * 1.25 + 10;
 
 // where scene `from` starts: a fresh page for scene 1, else after scene from-1

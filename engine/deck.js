@@ -345,7 +345,7 @@ export async function startDeck({ meta = {}, scenes: defs = [], assets = {} }) {
     const rt = runtimes[cur];
     if (rt.beat < rt.beats.length - 1) {
       setBeat(rt, rt.beat + 1, true);
-      audio.play('tick', { gain: 0.6 });
+      if ((rt.def.beatSound ?? meta.beatSound) !== false) audio.play('tick', { gain: 0.6 });
       return;
     }
     if (cur < runtimes.length - 1) await go(cur + 1, 0, 'forward');

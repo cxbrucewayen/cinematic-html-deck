@@ -41,6 +41,7 @@ decks/<name>/
 | `theme.mood` | Default music bed: `warm` `bright` `dark` `tense` `dream` `epic` `none` |
 | `sound` | `false` for a silent deck |
 | `gate` | `false` to start without "Press any key to begin" (sound then waits for the first click) |
+| `beatSound` | `false` to silence the soft tick the deck plays on every new beat (a scene can also set `beatSound: false`); for decks that make their own beat sounds |
 
 ## The scene module
 
@@ -76,6 +77,12 @@ export default {
 | `dur` | 1.2 | Seconds the beat's animation takes (see `s.k`) |
 | `delay` | 0 | Seconds before the beat's clock starts |
 | `hold` | 1.6 | Autoplay waits this long after `dur` before the next beat |
+
+Beat 0's clock starts when the scene's entering transition starts: the
+transition plays over beat 0, it does not come before it. So in autoplay a
+scene lasts the sum of its beats' `dur + hold`, and the transitions add no
+time. Give beat 0 a `delay` (about the transition's length) when its first
+animation should start only once the scene is fully on screen.
 | `notes` | '' | Speaker notes (N key, presenter window) |
 
 `create` runs once, during loading, for every scene. It may be `async`.

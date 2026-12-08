@@ -37,7 +37,9 @@ storyboard. Your storyboard is their only brief, so it must be specific.
 Start with a short header: the audience, the one sentence the talk must leave
 behind, the arc (how tension builds and resolves), the visual language shared
 by all scenes (palette use, type style, recurring motif, camera feel), and the
-running length.
+running length. In autoplay the deck lasts the sum of every beat's `dur + hold`;
+transitions play over the entering scene's beat 0 and add no time (when beat 0
+must start after the transition, give it a `delay`, which does add time).
 
 Then one section per scene:
 
