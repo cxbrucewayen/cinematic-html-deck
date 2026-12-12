@@ -4,16 +4,17 @@
 
 # cinematic-html-deck
 
-### Slides that play like film. Written by Claude Code. Shipped as one HTML file.
+### Slides that play like film. Made with Codex or Claude Code. Shipped as one HTML file.
 
-Type `/deck <your topic>`. A small team of AI agents writes the storyboard,<br>
-builds a custom real-time WebGL scene for every slide, composes the sound,<br>
-checks every frame in a headless browser, and fixes what's wrong.
+Type `$deck <your topic>` in Codex or `/deck <your topic>` in Claude Code.<br>
+Your assistant writes the storyboard, builds a real-time WebGL scene for every slide,<br>
+composes the sound, checks the frames in a headless browser and fixes what's wrong.
 
 [![MIT](https://img.shields.io/badge/license-MIT-f5c26b?style=flat-square)](LICENSE)
 [![three.js](https://img.shields.io/badge/three.js-r187-white?style=flat-square&logo=threedotjs&logoColor=black)](https://threejs.org)
 [![one file](https://img.shields.io/badge/output-one%20.html%20file-6fa8ff?style=flat-square)](#what-you-get)
-[![Claude Code](https://img.shields.io/badge/made%20with-Claude%20Code-d97757?style=flat-square)](https://claude.com/claude-code)
+[![Codex](https://img.shields.io/badge/skill-Codex-16866b?style=flat-square)](.agents/skills/deck/SKILL.md)
+[![Claude Code](https://img.shields.io/badge/skill-Claude%20Code-d97757?style=flat-square)](.claude/skills/deck/SKILL.md)
 [![no PowerPoint](https://img.shields.io/badge/PowerPoint-not%20needed-333?style=flat-square)](#faq)
 
 <a href="https://cxbrucewayen.github.io/cinematic-html-deck/"><img src="docs/media/hero.webp" alt="Moments from Three Minutes of Forever, a deck made with cinematic-html-deck: the Big Bang, the first stars, a cosmic clock, a dive into the last second, a red giant, a candle" width="760"></a>
@@ -40,8 +41,8 @@ double-click:
   beds in just intonation, generated live in the browser. No audio files.
 - 📦 **Everything is one file.** Engine, scenes, fonts, sound: about 1.3 MB of
   HTML. Email it, put it on a USB stick, present offline.
-- 🤖 **Claude Code does the work.** You describe the talk; the agents plan,
-  write, test and polish it. You can still edit any scene by hand.
+- 🤖 **Choose Codex or Claude Code.** Describe the talk and let your assistant
+  plan, write, test and polish it. You can still edit any scene by hand.
 
 ## The examples
 
@@ -79,13 +80,13 @@ scene API.</td>
 ## How it works
 
 ```
- /deck "A 10-minute talk on how the internet routes a packet"
+ $deck (Codex) or /deck (Claude Code) + your topic
    │
    ├─ 🎬 director ........ deck.json + STORYBOARD.md
    │                        palette, fonts, key and mood, every word on screen,
    │                        the beats, speaker notes, one visual idea per scene
    │
-   ├─ ✍️ scene writers ... one per scene, all in parallel
+   ├─ ✍️ scene writing ... one module per scene
    │   ├─ scenes/01-title.js      write → screenshot every beat → look → fix
    │   ├─ scenes/02-packets.js    write → screenshot every beat → look → fix
    │   └─ ...
@@ -96,34 +97,42 @@ scene API.</td>
    └─ 📦 build ........... decks/<slug>/dist/<slug>.html
 ```
 
-The agents are plain Markdown files in [`.claude/agents/`](.claude/agents/)
-and the command is [`.claude/skills/deck/`](.claude/skills/deck/SKILL.md):
-read them, change them, make them yours.
+The [Codex skill](.agents/skills/deck/SKILL.md) and the
+[Claude Code skill](.claude/skills/deck/SKILL.md) share the same
+[role briefs](.claude/agents/) and engine. Claude Code delegates to its
+agents. Codex can perform all three roles itself, or you can ask it to use
+subagents to write scenes in parallel when available.
 
-Mistakes along the way are expected. The writers and the reviewer **see their
-own output** (`npm run check` photographs every beat, mid-animation and
-settled, plus every transition) and fix it until it looks right.
+The writers and reviewer **see their own output**. `npm run check` captures
+settled beats and transitions; `--mid` adds mid-animation frames.
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org) 18+ and
+Use [Node.js](https://nodejs.org) 20+ for the browser checks and either
+[Codex](https://developers.openai.com/codex/) or
 [Claude Code](https://claude.com/claude-code).
 
 ```bash
 git clone https://github.com/cxbrucewayen/cinematic-html-deck
+cd cinematic-html-deck
+npm ci
+npm install --no-save playwright
+npx playwright install chromium
 ```
 
-```bash
-cd cinematic-html-deck && npm install
+Open the cloned repository in your assistant. Both skills are project-local;
+there is no global skill to install. Enter the prompt in the chat, not the shell.
+
+**Codex**: start a new session at the repository root and type `$` to find
+**Cinematic HTML Deck**, or enter:
+
+```text
+$deck A 10-minute talk for new engineers on how the internet routes a packet
 ```
 
-```bash
-npm i -D playwright && npx playwright install chromium
-```
+**Claude Code**:
 
-Then start Claude Code in the folder and ask for a deck:
-
-```
+```text
 /deck A 10-minute talk for new engineers on how the internet routes a packet
 ```
 
@@ -236,8 +245,9 @@ live shader or a synthesized score. If you need a file for a video wall or a
 platform that only takes video, use `npm run record`.
 
 **Do I need Claude Code?**
-To *generate* decks, yes: the `/deck` command and its agents run in Claude
-Code. To *write* scenes by hand, edit, build and present, you only need Node.
+No. Codex can generate decks independently using `$deck`. Both tools edit
+the same files under `decks/`, so you can switch between them. You only need
+Node and the project dependencies to build, and a browser to present.
 
 **Does it work offline / on my company laptop?**
 Yes. The built file loads nothing from the network: fonts, code and sound are

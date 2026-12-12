@@ -4,16 +4,17 @@
 
 # cinematic-html-deck
 
-### 像电影一样播放的幻灯片。由 Claude Code 编写，交付物只是一个 HTML 文件。
+### 像电影一样播放的幻灯片。用 Codex 或 Claude Code 制作，交付一个 HTML 文件。
 
-输入 `/deck <你的主题>`，一组 AI 智能体会写好分镜脚本，<br>
-为每一页编写专属的实时 WebGL 场景，配好声音，<br>
-在无头浏览器里检查每一帧，并修好发现的问题。
+在 Codex 中输入 `$deck <你的主题>`，或在 Claude Code 中输入 `/deck <你的主题>`。<br>
+助手会写好分镜脚本，为每一页编写专属的实时 WebGL 场景，配好声音，<br>
+在无头浏览器里检查画面，并修好发现的问题。
 
 [![MIT](https://img.shields.io/badge/license-MIT-f5c26b?style=flat-square)](LICENSE)
 [![three.js](https://img.shields.io/badge/three.js-r187-white?style=flat-square&logo=threedotjs&logoColor=black)](https://threejs.org)
 [![one file](https://img.shields.io/badge/%E4%BA%A4%E4%BB%98%E7%89%A9-%E5%8D%95%E4%B8%AA%20.html%20%E6%96%87%E4%BB%B6-6fa8ff?style=flat-square)](#你会得到什么)
-[![Claude Code](https://img.shields.io/badge/made%20with-Claude%20Code-d97757?style=flat-square)](https://claude.com/claude-code)
+[![Codex](https://img.shields.io/badge/skill-Codex-16866b?style=flat-square)](.agents/skills/deck/SKILL.md)
+[![Claude Code](https://img.shields.io/badge/skill-Claude%20Code-d97757?style=flat-square)](.claude/skills/deck/SKILL.md)
 [![no PowerPoint](https://img.shields.io/badge/PowerPoint-%E4%B8%8D%E9%9C%80%E8%A6%81-333?style=flat-square)](#常见问题)
 
 <a href="https://cxbrucewayen.github.io/cinematic-html-deck/"><img src="docs/media/hero.webp" alt="《三分钟的永恒》片段：宇宙大爆炸、第一批恒星、宇宙时钟、冲进最后一秒、红巨星、一支蜡烛" width="760"></a>
@@ -38,7 +39,7 @@
   里实时生成，没有任何音频文件。
 - 📦 **一切都在一个文件里。** 引擎、场景、字体、声音，合计约 1.3 MB 的 HTML。
   可以发邮件、拷进 U 盘、离线演讲。
-- 🤖 **活由 Claude Code 来干。** 你描述这场演讲，智能体负责规划、编写、测试和
+- 🤖 **Codex 和 Claude Code 二选一。** 你描述这场演讲，助手负责规划、编写、测试和
   打磨。任何场景你也都可以亲手改。
 
 ## 示例
@@ -72,13 +73,13 @@
 ## 工作原理
 
 ```
- /deck "给新入职工程师讲 10 分钟：互联网如何路由一个数据包"
+ $deck（Codex）或 /deck（Claude Code）+ 你的主题
    │
    ├─ 🎬 导演 director ......... deck.json + STORYBOARD.md
    │                              配色、字体、调性与情绪、屏幕上的每个字、
    │                              节拍、演讲备注，每个场景一个视觉创意
    │
-   ├─ ✍️ 场景作者 scene-writer .. 每个场景一个，全部并行
+   ├─ ✍️ 场景编写 scene-writer .. 每个场景一个模块
    │   ├─ scenes/01-title.js      编写 → 截下每个节拍 → 查看 → 修正
    │   ├─ scenes/02-packets.js    编写 → 截下每个节拍 → 查看 → 修正
    │   └─ ...
@@ -89,34 +90,42 @@
    └─ 📦 构建 build ............ decks/<slug>/dist/<slug>.html
 ```
 
-这些智能体就是 [`.claude/agents/`](.claude/agents/) 里的普通 Markdown 文件，
-命令在 [`.claude/skills/deck/`](.claude/skills/deck/SKILL.md)：读一读、改一改，
-变成你自己的。
+[Codex 技能](.agents/skills/deck/SKILL.md) 和
+[Claude Code 技能](.claude/skills/deck/SKILL.md) 共用同一套
+[角色说明](.claude/agents/)和引擎。Claude Code 会调用各个子智能体。
+Codex 可以独立完成三个角色的工作；在支持子智能体的环境里，也可以明确要求它
+使用子智能体并行编写场景。
 
-过程中出错是预料之中的。场景作者和审阅者**能看到自己的输出**
-（`npm run check` 会拍下每个节拍动画进行中和停稳后的画面，以及每个转场），
-一直改到看起来对为止。
+场景作者和审阅者**能看到自己的输出**。`npm run check` 会截取每个节拍停稳后的
+画面和转场，加上 `--mid` 还会截取动画进行到一半的画面。
 
 ## 快速开始
 
-需要 [Node.js](https://nodejs.org) 18+ 和
+浏览器检查需要 [Node.js](https://nodejs.org) 20+。创作工具任选
+[Codex](https://developers.openai.com/codex/) 或
 [Claude Code](https://claude.com/claude-code)。
 
 ```bash
 git clone https://github.com/cxbrucewayen/cinematic-html-deck
+cd cinematic-html-deck
+npm ci
+npm install --no-save playwright
+npx playwright install chromium
 ```
 
-```bash
-cd cinematic-html-deck && npm install
+用所选工具打开克隆下来的仓库。两个技能都随项目提供，无需全局安装。
+请在助手的对话框中输入下面的提示词，不要在终端里执行。
+
+**Codex**：在仓库根目录新开会话，输入 `$` 找到 **Cinematic HTML Deck**，
+或直接输入：
+
+```text
+$deck 给新入职工程师讲 10 分钟：互联网如何路由一个数据包，用中文
 ```
 
-```bash
-npm i -D playwright && npx playwright install chromium
-```
+**Claude Code**：
 
-然后在这个文件夹里启动 Claude Code，要一份演示：
-
-```
+```text
 /deck 给新入职工程师讲 10 分钟：互联网如何路由一个数据包，用中文
 ```
 
@@ -224,8 +233,8 @@ npm run dev -- my-talk
 合成配乐。如果是只收视频的场合（大屏、平台上传），用 `npm run record`。
 
 **一定要用 Claude Code 吗？**
-*生成* 演示需要：`/deck` 命令和它的智能体运行在 Claude Code 里。若只是手写场景、
-修改、构建和演讲，有 Node 就够了。
+不需要。Codex 的 `$deck` 可以独立生成演示。两种工具编辑的都是 `decks/` 下的
+同一套文件，可以中途切换。构建只需要 Node 和项目依赖，播放只需要浏览器。
 
 **能离线用吗？公司电脑能打开吗？**
 可以。构建出的文件不从网络加载任何东西：字体、代码和声音都在文件里面。

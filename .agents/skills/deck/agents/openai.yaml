@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cinematic HTML Deck"
+  short_description: "Build interactive WebGL slides in one offline HTML file"
+  default_prompt: "Use $deck to create a five-minute talk about the speed of light for high school students."
